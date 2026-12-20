@@ -3,24 +3,24 @@
   vpn_device_cert.sh win-installer で生成（2026-12-20）。秘密情報は含まない
 
   使い方:
-    1. 利用者が、情シスから共有された ZSha-VPN-Device-<コンピューター名>-win.p12 を「ダウンロード」フォルダに保存する
+    1. 利用者が、情シスから共有された Zenkigen-VPN-Device-<コンピューター名>-win.p12 を「ダウンロード」フォルダに保存する
     2. LANSCOPE のファイル配信で .cmd と .ps1 を配り、localsystem 権限で .cmd を実行する
        実行パラメーター: <Distribution File Name> <p12のパスワード>
   処理:
     1. 各ユーザーのダウンロード・デスクトップ・ドキュメント（OneDrive配下を含む）から p12 を探す
-    2. p12 の中の端末証明書が「ZSha Device <コンピューター名>」で、社内CAが発行したものか確認
+    2. p12 の中の端末証明書が「Zenkigen Device <コンピューター名>」で、社内CAが発行したものか確認
     3. 社内CAを「ローカルコンピューター > 信頼されたルート証明機関」に登録
     4. 端末証明書を「ローカルコンピューター > 個人」に登録（秘密鍵はエクスポート不可）
     5. 同じ名前の古い端末証明書を削除し、p12 とこのスクリプトを削除
-  ログ: C:\ProgramData\ZSha\vpn-cert\install-<日時>.log（パスワードは書かない）
+  ログ: C:\ProgramData\Zenkigen\vpn-cert\install-<日時>.log（パスワードは書かない）
   終了コード: 0=成功（登録済みを含む） 1=失敗 2=p12が見つからない
 #>
 param([string]$P12Password)
 $ErrorActionPreference = 'Stop'
 $CaThumbprint = '5281525B1A90258817DD1E3DA8AEBB45A8BE4BFC'
-$CnPrefix     = 'ZSha Device'
+$CnPrefix     = 'Zenkigen Device'
 
-$LogDir = Join-Path $env:ProgramData 'ZSha\vpn-cert'
+$LogDir = Join-Path $env:ProgramData 'Zenkigen\vpn-cert'
 New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
 $Log = Join-Path $LogDir ('install-{0:yyyyMMdd-HHmmss}.log' -f (Get-Date))
 function Write-Log([string]$Message) {
@@ -47,7 +47,7 @@ try {
     Write-Log ('パスワード: 受け取りました（{0}文字）' -f $P12Password.Length)
 
     # 1. p12 を探す
-    $pattern = 'ZSha-VPN-Device-{0}-win*.p12' -f $Computer
+    $pattern = 'Zenkigen-VPN-Device-{0}-win*.p12' -f $Computer
     $profiles = Get-ChildItem -Path (Join-Path $env:SystemDrive 'Users') -Directory -ErrorAction SilentlyContinue |
         Where-Object { $_.Name -notin @('Public', 'Default', 'Default User', 'All Users') }
     foreach ($p in $profiles) {
